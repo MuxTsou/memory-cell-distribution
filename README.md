@@ -183,7 +183,7 @@ Need per-project `.env` or CI overrides? See [Environment Variables](#reference-
 | :--- | :--- |
 | `memory-cell init` | Zero-prompt setup: download/warm embedding model once (`--skip-warmup`), sync docs & AST index (`--skip-sync`), configure IDEs, and select distillation (`--interactive` for wizard, `-v` for verbose output). |
 | `memory-cell doctor` | Verify `PATH` binary, workspace & IDE MCP configs, SQLite health, model cache, index state, and distillation backend. |
-| `memory-cell sync` | Incrementally sync changed docs and AST files with live progress bars (`--text-only` skips LLM extraction; `--force` re-reads all files). |
+| `memory-cell sync` | Incrementally sync changed docs and AST files with live progress bars. When your distillation model costs tokens, it first shows how many files and model calls the extraction needs and asks `Extract now? [Y/n]`; with no terminal to ask, it stores text only. `--yes` (`-y`) extracts without asking. Ctrl+C stops and keeps what is done, and the next `sync` continues. `--text-only` skips LLM extraction; `--force` re-reads all files. |
 | `memory-cell search <query>` | Unified search across AST symbols, project docs, and long-term memories. |
 | `memory-cell takeover` | Print a handover briefing for the current workspace from recent session trails. |
 | `memory-cell dream` | Run memory consolidation and hygiene checks from the terminal (`--dry-run` to preview). |
