@@ -15,7 +15,7 @@ Local-first memory engine and structural grounding layer for autonomous agents. 
 
 - **Mind — Agents stop repeating yesterday's mistakes**: Distills execution trails, pitfalls, workflows, and decisions into durable, Git-tracked Markdown in `.memory/` and surfaces them before the next task.
 - **Alignment — Actions stay grounded in real structure**: Anchors agent reasoning to physical documents and 22-language tree-sitter AST symbol/call graphs (`find_symbol`, `trace_callers`, `analyze_impact`) so changes do not silently break dependencies.
-- **Continuity — Switching tools or compacting context never resets progress**: Connects via native MCP and lifecycle hooks across Claude Code, Cursor, Antigravity, Codex, Copilot, Devin, Windsurf, OpenCode, Hermes, and custom agent workflows; resume any session with `/takeover`.
+- **Continuity — Switching tools or compacting context never resets progress**: Connects via native MCP and lifecycle hooks across Claude Code, Cursor, Antigravity, Codex, Copilot, Devin, Windsurf, OpenCode, Hermes, and custom agent workflows; resume any session with `/memorycell:takeover`.
 
 ---
 
@@ -48,7 +48,7 @@ Memory Cell is designed for **AI-native companies** where autonomous agents are 
 | :--- | :--- | :--- |
 | **AI-Native Engineering Teams (5–25+ engineers)** | Everyone ships daily with Claude Code, Cursor, Antigravity, Codex, or Devin. Agent A breaks Agent B's module, and the same bug shows up in PR reviews every week. | Anchors changes to 22-language AST call graphs (`analyze_impact`, `trace_callers`) and shares verified `.memory/` rules, workflows, and anti-patterns across the team via Git. |
 | **Autonomous Agent & AI Product Builders** | You are building multi-agent or domain workflows (research, ops, technical/legal/financial docs) that need persistent memory without maintaining Neo4j or burning tokens on raw RAG dumps. | Provides a local-first, auditable memory engine over native MCP (embedded SQLite + Git-tracked Markdown) that turns execution trails into structured, reusable knowledge. |
-| **Multi-Tool Power Users** | You switch between IDE agents and terminal CLIs all day, or hit `/compact` mid-task and lose all working context. | Lifecycle hooks snapshot session trails automatically; `/takeover` resumes goals and progress across tools with zero API keys required. |
+| **Multi-Tool Power Users** | You switch between IDE agents and terminal CLIs all day, or hit `/compact` mid-task and lose all working context. | Lifecycle hooks snapshot session trails automatically; `/memorycell:takeover` resumes goals and progress across tools with zero API keys required. |
 
 ---
 
@@ -58,7 +58,7 @@ Memory Cell is designed for **AI-native companies** where autonomous agents are 
 | :--- | :--- | :--- |
 | **Repeated bug / pitfall** | You explain the same workaround again in the next chat. | Recorded in `.memory/anti_patterns/` and surfaced automatically on related prompts. |
 | **Cross-file refactoring** | Agent greps loosely and misses downstream callers. | `find_symbol`, `trace_callers`, and `analyze_impact` map exact definitions and call sites from the AST graph. |
-| **`/compact` or IDE switch** | Context resets; you manually re-brief the new session. | Hooks snapshot session progress; `/takeover` resumes active goals and trails across tools. |
+| **`/compact` or IDE switch** | Context resets; you manually re-brief the new session. | Hooks snapshot session progress; `/memorycell:takeover` resumes active goals and trails across tools. |
 | **Reading project docs & code** | Agent dumps whole files into context just to find one rule or function. | `reason` and `search` return grounded document sections, rules, and exact symbol locations. |
 
 ### What Setup Looks Like
@@ -92,7 +92,7 @@ memory-cell doctor  ~/code/my-app
 | :--- | :--- | :--- |
 | **Bigger context windows** | Dumping raw files dilutes attention, slows every turn, and still resets when a session ends. | Retrieves only the relevant AST symbols, call sites, and `.memory/` entries needed for the current question. |
 | **Vector RAG alone** | Code is a syntax tree, not prose. Embedding similarity misses exact callers and goes stale after edits. | Combines local embeddings for docs/memories with exact tree-sitter AST symbol and call-graph lookups. |
-| **Static `.cursorrules` / `CLAUDE.md`** | Hand-written rule files go stale quickly and cannot track session history, call graphs, or cross-IDE handover. | Auto-captures session trails via hooks, consolidates them into structured `.memory/` Markdown via `/dream`, and syncs incrementally on file changes. |
+| **Static `.cursorrules` / `CLAUDE.md`** | Hand-written rule files go stale quickly and cannot track session history, call graphs, or cross-IDE handover. | Auto-captures session trails via hooks, consolidates them into structured `.memory/` Markdown via `/memorycell:dream`, and syncs incrementally on file changes. |
 
 ---
 
@@ -143,16 +143,16 @@ Memory Cell runs 100% locally on your machine with no Docker containers, externa
 ## Slash Commands & Distillation
 
 ### Slash Commands
-Provisioned automatically by `memory-cell init` across supported clients:
+Provisioned automatically by `memory-cell init`, namespaced so they do not collide with other skill packs. Claude Code lists them as `/memorycell:<name>`; Antigravity and other agents that read `.agents/skills/` see them as `memorycell-<name>`.
 
 | Command | Purpose |
 | :--- | :--- |
-| `/takeover` | Resume active goals, recent steps, and blockers after `/compact` or when switching IDEs. |
-| `/dream` | Consolidate recent session logs into structured `.memory/` entries and flag contradictions. |
-| `/memorize` | Explicitly save a workflow, anti-pattern, decision, preference, concept, or heuristic to `.memory/`. |
-| `/impact <symbol>` | Trace callers and estimate blast radius before refactoring a symbol. |
-| `/recall <query>` | Search chronological episodic session history and past debugging trails. |
-| `/stats` | Inspect indexed symbols, managed memories, and cache health. |
+| `/memorycell:takeover` | Resume active goals, recent steps, and blockers after `/compact` or when switching IDEs. |
+| `/memorycell:dream` | Consolidate recent session logs into structured `.memory/` entries and flag contradictions. |
+| `/memorycell:memorize` | Explicitly save a workflow, anti-pattern, decision, preference, concept, or heuristic to `.memory/`. |
+| `/memorycell:impact <symbol>` | Trace callers and estimate blast radius before refactoring a symbol. |
+| `/memorycell:recall <query>` | Search chronological episodic session history and past debugging trails. |
+| `/memorycell:stats` | Inspect indexed symbols, managed memories, and cache health. |
 
 ### Zero-API-Key Distillation
 Memory Cell distills session trails into structured memories without requiring a separate paid API key. `memory-cell init` auto-selects the best available backend on your machine, and you can switch anytime:
@@ -188,6 +188,7 @@ Need per-project `.env` or CI overrides? See [Environment Variables](#reference-
 | `memory-cell takeover` | Print a handover briefing for the current workspace from recent session trails. |
 | `memory-cell dream` | Run memory consolidation and hygiene checks from the terminal (`--dry-run` to preview). |
 | `memory-cell stats` | View indexed symbols, engram counts, and workspace health metrics. |
+| `memory-cell dashboard` | Open a local web dashboard on `127.0.0.1` (`--port`, default `3777`, falls back to a free port if busy; `--no-open` skips the browser; `--all` shows all projects; `--days` sets the reporting window, default `30`, `0` for all time; `--rate` sets USD per 1M input tokens, default `3`; `--static [path]` exports an offline HTML snapshot, default `.memorycell/dashboard.html`). |
 | `memory-cell audit` | Offline, read-only scan of local Claude Code, Codex, Antigravity, and OpenCode logs for repeated mistakes, risky writes, and retry cost (`--output json`, `--since 30d`). |
 | `memory-cell config distill <engine>` | Switch the distillation backend (`cli/claude`, `cli`, `ollama`, `heuristic`, `openai`, `anthropic`, `gemini`, `groq`). |
 | `memory-cell uninstall` | Remove installed binary, workspace `.memorycell/` cache, IDE configs, and rules (`--all` also removes `~/.memory_cell` and `.memory/`). |
