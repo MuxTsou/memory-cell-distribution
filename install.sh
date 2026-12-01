@@ -144,9 +144,15 @@ elif [ "${USE_LOCAL_BINARY:-0}" = "1" ] && [ -f "target/release/memory-cell" ]; 
 else
     TMP_BIN_PATH="${BIN_PATH}.download.tmp"
     DOWNLOAD_OK=false
+    if [ -t 2 ]; then
+        CURL_PROGRESS="--progress-bar"
+    else
+        CURL_PROGRESS="-s"
+    fi
+    print_msg "Downloading memory-cell (${TARGET}, about 75 MB)..."
     for attempt in 1 2 3; do
         rm -f "$TMP_BIN_PATH"
-        if curl -fsSL --connect-timeout 15 --max-time 300 --retry 2 --retry-delay 2 --retry-connrefused \
+        if curl -fSL "$CURL_PROGRESS" --connect-timeout 15 --max-time 300 --retry 2 --retry-delay 2 --retry-connrefused \
             "$RELEASE_DOWNLOAD_URL" -o "$TMP_BIN_PATH"; then
             DOWNLOAD_OK=true
             break
