@@ -1,9 +1,9 @@
 # Memory Cell
 
 **Reinvent Cognition.**  
-*Built for AI-native companies and autonomous agent builders — giving agents mind, alignment, and continuity across every session, tool, and teammate.*
+*To give autonomous agents mind, alignment, and continuity.*
 
-Local-first memory engine and structural grounding layer for autonomous agents. Proven first in high-stakes software engineering, architected for all autonomous agent domains — packaged as a single Rust binary with embedded SQLite and zero API keys required.
+Your agents solve real problems every day — then start from zero the next session, in the next tool, or for the next teammate. **Memory Cell** is a local-first, governed memory engine and structural grounding layer that turns everyday execution trails into permanent, compounding team intelligence. Proven first in high-stakes software engineering, architected for all autonomous agent domains — packaged as a single Rust binary with embedded SQLite, `< 50ms` queries, and zero API keys required.
 
 <p align="left">
   <a href="https://www.npmjs.com/package/@muxtsou/memory-cell"><img src="https://img.shields.io/npm/v/@muxtsou/memory-cell?color=blue&style=flat-square" alt="npm version" /></a>
@@ -13,9 +13,23 @@ Local-first memory engine and structural grounding layer for autonomous agents. 
   <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square" alt="License" />
 </p>
 
-- **Mind — Agents stop repeating yesterday's mistakes**: Distills execution trails, pitfalls, workflows, and decisions into durable, Git-tracked Markdown in `.memory/` and surfaces them before the next task.
-- **Alignment — Actions stay grounded in real structure**: Anchors agent reasoning to physical documents and 22-language tree-sitter AST symbol/call graphs (`find_symbol`, `trace_callers`, `analyze_impact`) so changes do not silently break dependencies.
-- **Continuity — Switching tools or compacting context never resets progress**: Connects via native MCP and lifecycle hooks across Claude Code, Cursor, Antigravity, Codex, Copilot, Devin, Windsurf, OpenCode, Hermes, and custom agent workflows; resume any session with `/memorycell:takeover`.
+- **Mind — Governed memory that compounds instead of rotting**: Distills execution trails, pitfalls, workflows, and decisions into durable, Git-tracked Markdown in `.memory/`, automatically reinforcing, superseding, or flagging conflicts so every lesson makes the next task smarter.
+- **Alignment — Grounded in real structure, shared across tools and teammates**: Anchors agent actions to physical documents and 22-language tree-sitter AST call graphs (`find_symbol`, `trace_callers`, `analyze_impact`), while uniting Claude Code, Cursor, Antigravity, Codex, and your whole team on one vendor-neutral MCP + Git source of truth.
+- **Continuity — Unbroken momentum across time**: Records a chronological episodic timeline via lifecycle hooks so work carries forward seamlessly across days, `/compact` resets, and tool switches — resuming active goals with `/memorycell:takeover` and recalling past history with `/memorycell:recall`.
+
+---
+
+## How It Works
+
+Memory Cell runs 100% locally as a single Rust binary — no Docker containers, external vector/graph databases, or cloud accounts.
+
+<p align="center">
+  <img src="docs/assets/how-it-works.gif" alt="How Memory Cell Works: Capture, Govern, Ground, and Deliver loop" width="100%" />
+</p>
+
+- **Local-First Storage**: Episodic timelines and 22-language AST call graphs live in `~/.memory_cell/global.sqlite3` + `.memorycell/symbols.idx`; distilled team knowledge lives as Git-tracked Markdown in `.memory/`.
+- **Governed Consolidation**: `/memorycell:dream` reinforces, supersedes, or flags conflicting lessons instead of letting memory rot.
+- **Zero-Overhead Delivery**: Hooks and MCP tools (`reason`, `find_symbol`, `trace_callers`, `analyze_impact`) return only minimal sufficient context in `< 50ms`.
 
 ---
 
@@ -38,30 +52,8 @@ memory-cell init
 
 `memory-cell init` runs zero-prompt by default (pass `--interactive` for the guided wizard). It downloads and warms the local embedding model (`multilingual-e5-small`) once on first run, syncs your project docs and AST index with live progress bars, configures detected IDEs, and auto-selects a working distillation backend without creating or modifying `.env`.
 
----
-
-## Who It's Built For
-
-Memory Cell is designed for **AI-native companies** where autonomous agents are no longer an occasional autocomplete, but part of daily execution:
-
-| Target Audience | Real-World Scenario | What Memory Cell Solves |
-| :--- | :--- | :--- |
-| **AI-Native Engineering Teams (5–25+ engineers)** | Everyone ships daily with Claude Code, Cursor, Antigravity, Codex, or Devin. Agent A breaks Agent B's module, and the same bug shows up in PR reviews every week. | Anchors changes to 22-language AST call graphs (`analyze_impact`, `trace_callers`) and shares verified `.memory/` rules, workflows, and anti-patterns across the team via Git. |
-| **Autonomous Agent & AI Product Builders** | You are building multi-agent or domain workflows (research, ops, technical/legal/financial docs) that need persistent memory without maintaining Neo4j or burning tokens on raw RAG dumps. | Provides a local-first, auditable memory engine over native MCP (embedded SQLite + Git-tracked Markdown) that turns execution trails into structured, reusable knowledge. |
-| **Multi-Tool Power Users** | You switch between IDE agents and terminal CLIs all day, or hit `/compact` mid-task and lose all working context. | Lifecycle hooks snapshot session trails automatically; `/memorycell:takeover` resumes goals and progress across tools with zero API keys required. |
-
----
-
-## What Changes in Daily Work
-
-| Everyday Friction | Without Memory Cell | With Memory Cell |
-| :--- | :--- | :--- |
-| **Repeated bug / pitfall** | You explain the same workaround again in the next chat. | Recorded in `.memory/anti_patterns/` and surfaced automatically on related prompts. |
-| **Cross-file refactoring** | Agent greps loosely and misses downstream callers. | `find_symbol`, `trace_callers`, and `analyze_impact` map exact definitions and call sites from the AST graph. |
-| **`/compact` or IDE switch** | Context resets; you manually re-brief the new session. | Hooks snapshot session progress; `/memorycell:takeover` resumes active goals and trails across tools. |
-| **Reading project docs & code** | Agent dumps whole files into context just to find one rule or function. | `reason` and `search` return grounded document sections, rules, and exact symbol locations. |
-
-### What Setup Looks Like
+<details>
+<summary><strong>See what setup looks like (<code>memory-cell init</code> &amp; <code>memory-cell doctor</code>)</strong></summary>
 
 ```text
 $ memory-cell init
@@ -84,6 +76,32 @@ memory-cell doctor  ~/code/my-app
 ✅ Healthy (0 issues).
 ```
 
+</details>
+
+---
+
+## Who It's Built For
+
+Memory Cell is designed for **AI-native companies** where autonomous agents are no longer an occasional autocomplete, but part of daily execution:
+
+| Target Audience | Real-World Scenario | What Memory Cell Solves |
+| :--- | :--- | :--- |
+| **AI-Native Engineering Teams (5–25+ engineers)** | Teammates ship daily across Cursor, Claude Code, Antigravity, and Codex — lessons stay trapped in personal chats, agents silently break each other's callers, and the same bugs keep returning in PRs. | Unites every tool and teammate on one Git-tracked `.memory/` source of truth and 22-language AST call graphs (`analyze_impact`, `trace_callers`) so one fix protects the whole team. |
+| **Autonomous Agent & AI Product Builders** | Your multi-agent workflows either forget between runs, drown in stale or conflicting RAG chunks, or force you to maintain a heavy Neo4j/vector stack just to keep context coherent. | Drops in a single local Rust/SQLite MCP engine with governed memory (reinforce, supersede, flag conflicts) that delivers minimal sufficient context in `< 50ms`. |
+| **Multi-Tool Power Users** | You jump between IDEs and terminal agents across multi-day tasks — every `/compact`, overnight break, or tool switch forces you to re-explain where you left off. | Continuously records a chronological timeline via hooks so `/memorycell:takeover` resumes active goals and `/memorycell:recall` surfaces past trails — with zero API keys. |
+
+---
+
+## What Changes in Daily Work
+
+| Everyday Friction | Without Memory Cell | With Memory Cell |
+| :--- | :--- | :--- |
+| **Repeated bug / pitfall** | You correct the same mistake in the next chat — and teammates hit it again in another IDE. | Distilled into `.memory/anti_patterns/` and surfaced automatically before related edits across the team. |
+| **Cross-file refactoring** | Agent greps loosely, misses downstream callers, and silently breaks another module. | `find_symbol`, `trace_callers`, and `analyze_impact` map exact AST definitions and call sites before editing. |
+| **Resuming after `/compact` or days away** | Context resets; you re-brief the agent or dig through old chats to remember what happened. | Hooks preserve a chronological timeline — `/memorycell:takeover` resumes active goals and `/memorycell:recall` queries past history. |
+| **Outdated or conflicting rules** | Static rule files accumulate contradictions; the agent silently guesses which one to follow. | `/memorycell:dream` reinforces verified patterns, supersedes stale ones, and flags conflicts as governance tickets. |
+| **Looking up docs & code** | Agent dumps entire files into context just to find one rule or function, burning tokens and latency. | `reason` and `search` deliver minimal sufficient context (grounded rules, doc sections, and exact symbols) in `< 50ms`. |
+
 ---
 
 ## Why Not Just `.cursorrules`, Bigger Context, or Vector RAG?
@@ -93,32 +111,6 @@ memory-cell doctor  ~/code/my-app
 | **Bigger context windows** | Dumping raw files dilutes attention, slows every turn, and still resets when a session ends. | Retrieves only the relevant AST symbols, call sites, and `.memory/` entries needed for the current question. |
 | **Vector RAG alone** | Code is a syntax tree, not prose. Embedding similarity misses exact callers and goes stale after edits. | Combines local embeddings for docs/memories with exact tree-sitter AST symbol and call-graph lookups. |
 | **Static `.cursorrules` / `CLAUDE.md`** | Hand-written rule files go stale quickly and cannot track session history, call graphs, or cross-IDE handover. | Auto-captures session trails via hooks, consolidates them into structured `.memory/` Markdown via `/memorycell:dream`, and syncs incrementally on file changes. |
-
----
-
-## How It Works
-
-Memory Cell runs 100% locally on your machine with no Docker containers, external vector databases, or cloud accounts:
-
-- **Single Rust Binary + Embedded SQLite**: All structured memories and AST call graphs live in `~/.memory_cell/global.sqlite3`, paired with a per-repo binary symbol index (`.memorycell/symbols.idx`).
-- **Local Embeddings + Tree-Sitter AST**: Uses local `multilingual-e5-small` embeddings for semantic recall and native tree-sitter parsers across 22 languages for exact symbol and reference queries.
-- **Git-Tracked Knowledge (`.memory/`)**: Durable knowledge is stored as readable Markdown across 6 folders (`workflows/`, `anti_patterns/`, `preferences/`, `decisions/`, `concepts/`, `heuristics/`), kept in sync with SQLite automatically.
-
-```text
-  Your Autonomous Agents (Claude Code, Cursor, Antigravity, Codex, Custom MCP...)
-                                    │
-                            MCP + Lifecycle Hooks
-                                    ▼
-              ┌────────────────────────────────────────────┐
-              │           memory-cell (Rust Binary)        │
-              │                                            │
-              │  • Tree-sitter AST & Call Graph (22 langs) │
-              │  • Local Embeddings (multilingual-e5-small)│
-              │  • Session Snapshots & /dream Consolidation│
-              └──────────────┬──────────────┬──────────────┘
-                             ▼              ▼
-             ~/.memory_cell/global.sqlite3  .memory/*.md (Git-tracked)
-```
 
 ---
 
